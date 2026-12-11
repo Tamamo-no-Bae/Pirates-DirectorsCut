@@ -1,0 +1,18 @@
+# Only the mod's own work is published: tools, research notes, readme.
+# Game files, extracted/decompiled game data, builds, saves and release zips stay local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/FINDINGS.md
+!/ship_stats.md
+!/tools/
+!/research/
+__pycache__/
+*.pyc
+/tools/crash_*.txt
+*.dll
+*.obj
+*.exp
+*.lib
+*.zip
