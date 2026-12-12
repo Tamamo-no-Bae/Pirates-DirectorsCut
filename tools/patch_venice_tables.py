@@ -6211,5 +6211,47 @@ a22 = dict(zip(L22, struct.unpack('<2I', c22[-8:]))); c22 = c22[:-8]; wr(code22,
 put(0x444895, rd(0x444895, 11), jmp5(0x444895, a22['uq1'], 11))
 put(0x4449AE, rd(0x4449AE, 12), jmp5(0x4449AE, a22['uq2'], 12))
 
+# Boarding start past the third deck's stairs (2026-12-12): two pistols + the Boarding Platform start the duel three
+# steps in (deckPos -3, 0x72CCF0), one past the third deck's stairs: the player's push takes the fight down them only
+# from the advance position (0x72CCCC = -2), so the opponent stood in the air over the stairwell on the raised deck
+# and the stairs never came. On deck 3 (location 0x72CB4C == 2) with deckPos < advance, start below the stairs, where
+# that push leaves the fighters: raised flag 0x20 cleared (0x72CD1C / 0x72CD68), deckPos = retreat (0x72CCD0) - 2,
+# x = 30 / -70 + deckPos * step (0x723874), camera aim/target x (0x85A128 / 0x85A138) 0 as on the lower deck.
+# Hook at 0x41E791 (both the pistol and no-pistol paths), eax/ecx free there.
+code_st = alloc(128)
+c_st = bytes(ks.asm('''
+    cmp dword ptr [0x72cb4c], 2
+    jne st_done
+    mov eax, dword ptr [0x72ccf0]
+    cmp eax, dword ptr [0x72cccc]
+    jge st_done
+    mov eax, dword ptr [0x72ccd0]
+    sub eax, 2
+    mov dword ptr [0x72ccf0], eax
+    mov dword ptr [0x72cd3c], eax
+    and dword ptr [0x72cd1c], 0xffffffdf
+    and dword ptr [0x72cd68], 0xffffffdf
+    imul eax, dword ptr [0x723874]
+    lea ecx, [eax + 0x1e]
+    mov dword ptr [0x72cce4], ecx
+    lea ecx, [eax - 0x46]
+    mov dword ptr [0x72cd30], ecx
+    mov dword ptr [0x85a128], 0
+    mov dword ptr [0x85a138], 0
+st_done:
+    mov dword ptr [esp + 0x154], ebx
+    jmp 0x41e798
+''', code_st)[0]); wr(code_st, c_st)
+put(0x41E791, '899c2454010000', jmp5(0x41E791, code_st, 7))
+
+# Small flag icons (map labels, routes, battle title, log; 32x32 at 0x8D7AD8 + nation*0xC0): only 7 flags, slot 7
+# held the log's fame marker (eventFlag_Fame), so Venice (owner 7) showed crossed swords. Slot 7 now loads Venice's
+# small flag (Pak9 flag_venetian.dds); the fame marker moves to the spare mapIcon model at 0x8D41D8 (loaded a second
+# time by vanilla, never drawn) and the log's one fame draw (0x43D91D) points there.
+s_venicon = alloc(len(b'flag_venetian.dds') + 1, 4); wr(s_venicon, b'flag_venetian.dds\0')
+_imm(0x42ADFF, 0x6FD6E4, s_venicon)                        # slot 7 load: eventFlag_Fame.dds -> flag_venetian.dds
+_imm(0x42ACC2, 0x6FD77C, 0x6FD6E4)                         # spare model: mapIcon.dds -> eventFlag_Fame.dds
+_imm(0x43D91D, 0x8D8018, 0x8D41D8)                         # log fame marker: slot 7 -> spare model
+
 open(dst, 'wb').write(d)
 print('.pmod at %#x;' % SEC, ', '.join('%s %#x' % kv for kv in T.items()))

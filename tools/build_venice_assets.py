@@ -26,6 +26,37 @@ for k in range(4):
     if k < 3: t.putalpha(game('flag_spa%d.dds' % k).getchannel('A'))
     files.append(save(t, 'flag_ven%d.dds' % k, 'DXT3' if k < 3 else 'DXT1'))
 
+# --- small map/log flag icon (32x32 DXT3, like flag_spanish.dds ...): the vanilla icon list has 7 flags and the fame
+#     marker in slot 7, so Venice drew crossed swords. The Venice flag warped into the French icon's waving silhouette,
+#     with the French cloth shading (its fleur-de-lis filled with the surrounding cloth level).
+def _venice_icon(tmpl, fl):
+    N = 128
+    t = np.asarray(tmpl.resize((N, N), Image.BICUBIC)).astype(float); a = t[..., 3]; m = a > 96; rgb = t[..., :3]
+    lum = rgb.mean(-1)
+    hsv = np.asarray(Image.fromarray(rgb.astype(np.uint8)).convert('HSV')).astype(float); hh = hsv[..., 0] * 360 / 255
+    emb = (hh > 30) & (hh < 75) & (hsv[..., 1] > 60)
+    cloth = np.where(m & ~emb, lum, np.nan); fill = cloth.copy()
+    with np.errstate(all='ignore'):
+        for _ in range(40):
+            nb = np.stack([np.roll(fill, s, ax) for ax in (0, 1) for s in (-1, 1)])
+            fill = np.where(np.isnan(fill), np.nanmean(nb, 0), fill)
+    fill = np.nan_to_num(fill, nan=np.nanmean(cloth))
+    for _ in range(3): fill = sum(np.roll(np.roll(fill, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
+    shade = 1 + 0.7 * (fill / np.nanmedian(cloth[m & ~emb]) - 1)
+    from PIL import ImageEnhance
+    f = fl.convert('RGB').resize((N, N), Image.LANCZOS)
+    f = np.asarray(ImageEnhance.Contrast(ImageEnhance.Color(f).enhance(1.9)).enhance(1.35)).astype(float)
+    cols = np.where(m.any(0))[0]; x0, x1 = cols[0], cols[-1]; o = np.zeros((N, N, 3))
+    for x in range(x0, x1 + 1):
+        ys = np.where(m[:, x])[0]
+        if len(ys) == 0: continue
+        top, bot = ys[0], ys[-1]; u = int((x - x0) / max(1, x1 - x0) * (N - 1))
+        for y in range(top, bot + 1): o[y, x] = f[int((y - top) / max(1, bot - top) * (N - 1)), u]
+    o = np.clip(o * shade[..., None], 0, 255)
+    img = Image.fromarray(np.dstack([o, a]).astype(np.uint8)).resize((32, 32), Image.LANCZOS)
+    img.putalpha(tmpl.getchannel('A')); return img
+files.append(save(_venice_icon(game('flag_french.dds'), flag), 'flag_venetian.dds', 'DXT3'))
+
 # --- town flags for Indian/Jesuit major towns (the billboard picks flag_<sfx><0-3> by wealth; vanilla only has
 #     flag_ind3 - a placeholder made of the 4 European flags - and no flag_mis0-3): built from the proper
 #     flag_ind / flag_mis art; 0-2 tattered with the Spanish alpha masks, 3 intact (overrides the placeholder)
