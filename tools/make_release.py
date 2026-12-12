@@ -183,6 +183,11 @@ WHAT'S NEW
     - Borderless window with 4:3 pillarbox.
     - Many smaller fixes (tavern upgrade rumour, flags, labels, ...).
 
+CHANGES IN 2026-12-12
+  - Venice has its own small flag on the map, ship routes, the battle title and the log (it showed crossed swords).
+  - Boarding with two pistols and the Boarding Platform on the deck with stairs: the fight now starts below the
+    stairs (the enemy captain no longer floats over the stairwell).
+
 NEW FILES (all inside Assets\)
   Pak9.FPK                                 all new models/textures/animations (loaded automatically)
   Sounds\carib\music\Town*-015..017.wav    Venetian town music (town, settlement, poor town)

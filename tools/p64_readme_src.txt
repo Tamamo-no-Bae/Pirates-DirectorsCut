@@ -1,7 +1,7 @@
 Sid Meier's Pirates: Director's Cut - Pirates64 source (2026-12-11)
 
 The Director's Cut mod ported onto the Pirates64 decompile (github.com/Pannoniae/pirates), base commit 3f723c5.
-Not tested in-game yet.
+Lightly tested in-game.
 
 Contents
   pirates64/                  the source tree with the Director's Cut changes (everything under #ifdef PIRATES_DC;
