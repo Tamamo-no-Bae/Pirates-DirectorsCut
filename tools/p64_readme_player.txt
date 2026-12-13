@@ -29,6 +29,10 @@ What it adds (Config.ini, group [DirectorsCut], 1 = on, all on by default)
 Saves
   Careers started with the original or plain Pirates64 load; Bermuda only appears in new careers.
 
+Changes in 2026-12-13
+  - Crash fixed: asking a bartender for news could crash the game while raiders were gathering against a nearby
+    town (the planned raid was taken for a delivery mission; GitHub issue #1).
+
 Changes in 2026-12-12
   - Venice has its own small flag on the map, ship routes, the battle title and the log (it showed crossed swords).
   - Boarding with two pistols and the Boarding Platform on the deck with stairs: the fight now starts below the

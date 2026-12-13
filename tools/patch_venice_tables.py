@@ -6244,6 +6244,48 @@ st_done:
 ''', code_st)[0]); wr(code_st, c_st)
 put(0x41E791, '899c2454010000', jmp5(0x41E791, code_st, 7))
 
+# Bartender crash (2026-12-13, GitHub issue #1): the delivery-rumour search FUN_0044C700 (entries 1..15, unrolled five
+# a pass) takes any entry with type > 0, including a planned minor-town raid (type 0x18, ship 0x7FFF, see 'st_plan').
+# 0x18 is outside the switch (types 3..11), so it went straight to the tail, which marks the entry's ship as rumoured:
+# ship 0x7FFF -> 0x814350 + 0x7FFF*0x45C, far outside the ship table -> access violation in the tavern. The search
+# now skips type 0x18 (the five 'mov ax, [esi+k]; test ax, ax; jle' checks call tf_<k>, which also report <= 0 for
+# 0x18), and the tail skips ship 0x7FFF as well as <= 0 (tf_ship).
+code_tf = alloc(160)
+TF_OFFS = (0, 0xc, 0x18, 0x24, 0x30)
+asm_tf = ''.join('''
+tf_%d:
+    mov ax, word ptr [esi + %d]
+    cmp ax, 0x18
+    je tf_no
+    test ax, ax
+    ret
+''' % (k, k) for k in TF_OFFS) + '''
+tf_ship:
+    mov di, word ptr [edi + 0x85a8b4]
+    cmp di, 0x7fff
+    je tf_no
+    test di, di
+    ret
+tf_no:
+    push eax
+    xor eax, eax
+    pop eax
+    ret
+'''
+L_TF = ['tf_%d' % k for k in TF_OFFS] + ['tf_ship']
+c_tf = bytes(ks.asm(asm_tf + ''.join('.long %s\n' % n for n in L_TF), code_tf)[0])
+a_tf = dict(zip(L_TF, struct.unpack('<%dI' % len(L_TF), c_tf[-4 * len(L_TF):]))); c_tf = c_tf[:-4 * len(L_TF)]
+wr(code_tf, c_tf)
+def _jle8(site, to): return bytes([0x7E, (to - (site + 2)) & 0xFF])
+for site, k, old, skip in ((0x44C720, 0, '668b0666' '85c07e5e', 0x44C786), (0x44C786, 0xc, '668b460c6685c07e5e', 0x44C7ED),
+                           (0x44C7ED, 0x18, '668b46186685c07e5b', 0x44C851), (0x44C851, 0x24, '668b46246685c07e5e', 0x44C8B8),
+                           (0x44C8B8, 0x30, '668b46306685c07e5e', 0x44C91F)):
+    n = len(bytes.fromhex(old))
+    new = bytes([0xE8]) + struct.pack('<i', a_tf['tf_%d' % k] - (site + 5)) + _jle8(site + 5, skip)
+    put(site, old, new + bytes([0x90]) * (n - len(new)))
+put(0x44CE00, '668bbfb4a885006685ff7e1d',
+    bytes([0xE8]) + struct.pack('<i', a_tf['tf_ship'] - (0x44CE00 + 5)) + _jle8(0x44CE05, 0x44CE29) + bytes([0x90]) * 5)
+
 # Small flag icons (map labels, routes, battle title, log; 32x32 at 0x8D7AD8 + nation*0xC0): only 7 flags, slot 7
 # held the log's fame marker (eventFlag_Fame), so Venice (owner 7) showed crossed swords. Slot 7 now loads Venice's
 # small flag (Pak9 flag_venetian.dds); the fame marker moves to the spare mapIcon model at 0x8D41D8 (loaded a second

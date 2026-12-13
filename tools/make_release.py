@@ -183,6 +183,10 @@ WHAT'S NEW
     - Borderless window with 4:3 pillarbox.
     - Many smaller fixes (tavern upgrade rumour, flags, labels, ...).
 
+CHANGES IN 2026-12-13
+  - Crash fixed: asking a bartender for news could crash the game while raiders were gathering against a nearby
+    town (the planned raid was taken for a delivery mission).
+
 CHANGES IN 2026-12-12
   - Venice has its own small flag on the map, ship routes, the battle title and the log (it showed crossed swords).
   - Boarding with two pistols and the Boarding Platform on the deck with stairs: the fight now starts below the
