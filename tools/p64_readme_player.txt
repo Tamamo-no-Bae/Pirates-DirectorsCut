@@ -1,7 +1,7 @@
 Sid Meier's Pirates: Director's Cut for Pirates64 - TEST BUILD 2026-12-11
 
 The Director's Cut mod rebuilt into Pirates64 (the 64-bit rebuild of Sid Meier's Pirates! from
-github.com/Pannoniae/pirates, base 3f723c5). This is separate from the Director's Cut patch for the
+github.com/Pannoniae/pirates, base cf50b1a). This is separate from the Director's Cut patch for the
 original Pirates!.exe; you can have both in the same folder.
 
 Install

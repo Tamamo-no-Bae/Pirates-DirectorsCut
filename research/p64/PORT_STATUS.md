@@ -68,3 +68,10 @@ Other patch scripts: patch_venice.py (Venice base) ported (DcVenice.cpp: text Tx
 - Fixed: tavern rumour supply ships (Missions.cpp immigrants/troops/governor) got DcOwnerSupply (2004 tavern sites 0x44CA2C/0x44CB13/0x44CC07); monthly supply ships fly the target's flag for every owner (2004 ms_r); a failed medicine-man spawn no longer blocks the village (-1 stored).
 - Kept on purpose (user's rules, differ from the 2004 code): famous-pirate havens never captured on raid arrival; errands never sent to the Pirates; plague pick over MAJOR_CITIES.
 - Not audited (new features, no 2004 bug history to regress): Venice UI/scenes, Bermuda, Carrack, villain pools, land armies, boarding platform, waterfall.
+
+## Upstream merge 1.3.1+ (2026-12-20)
+- Merged into directors-cut and pushed (20f930a = fa7559c + upstream cf50b1a, 109 commits). Not in a release yet.
+- Windows does not rebuild a stale engine: after a change to third_party/gamebryo-1.2.2/port.patch move build/gamebryo away, then build.py --dev. The 1.2.4 engine is kept in build/gamebryo_1.2.4 (needed to rebuild directors-cut).
+- mss64.dll changed: an install needs the new DLL with the exe.
+- The release packer and both p64 readmes use cf50b1a as the base commit now.
+- tools/p64_smoke.py: headless scripted runs (hidden window, own run folder and saves, screenshots). Scripts must start ~12 s in; `cmd` runs console commands, `p` unpauses a loaded game. The console knows no Venice/Indian/Jesuit nation names.

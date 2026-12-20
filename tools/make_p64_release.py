@@ -3,13 +3,13 @@
                                           made by `python tools/package/package.py --no-build -d` in Pirates64)
                                           + the 48 Director's Cut asset files + DirectorsCut_readme.txt
   Pirates64_DirectorsCut_src_<label>.zip  source tree (git tracked + untracked, minus third_party/dist/idb/build)
-                                          + DirectorsCut.patch against upstream 3f723c5 + README.txt
+                                          + DirectorsCut.patch against upstream cf50b1a + README.txt
 usage: make_p64_release.py <label> [--replace]   (--replace only for an unreleased label; old zips are copied to
                                                    Pirates64_release_prev/ first)"""
 import os, sys, shutil, subprocess, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 P64 = os.path.join(ROOT, 'Pirates64'); OUT = os.path.join(ROOT, 'Pirates64_release')
-GAME = r"C:\Games\Sid Meier's Pirates"; BASE = '3f723c5'
+GAME = r"C:\Games\Sid Meier's Pirates"; BASE = 'cf50b1a'
 label = sys.argv[1]; replace = '--replace' in sys.argv
 player = os.path.join(OUT, 'Pirates64_DirectorsCut_%s.zip' % label)
 source = os.path.join(OUT, 'Pirates64_DirectorsCut_src_%s.zip' % label)
