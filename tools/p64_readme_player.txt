@@ -29,6 +29,16 @@ What it adds (Config.ini, group [DirectorsCut], 1 = on, all on by default)
 Saves
   Careers started with the original or plain Pirates64 load; Bermuda only appears in new careers.
 
+Changes in 2026-12-20
+  - Brought up to date with Pirates64 1.3.1 and the fixes after it (full list: pirates64_changelog.txt). Highlights:
+    - Antialiasing, 4x by default, and optional supersampling (Options, Video Settings).
+    - Barbados can be landed on; Cartagena, Santa Catalina and St. Eustatius ask whether to enter port or land a party.
+    - Fixed the ballroom glitching on the beat, the jerky camera in tavern duels, a hang when switching away as a
+      tavern duel starts, and several voice lines and animations that never played.
+    - The spyglass works with a controller.
+  - Gulls and dolphins stay rare in the Director's Cut, but are drawn larger. Options, Gameplay Fixes turns them off.
+  - Updating from an older build: unpack everything, not only the exe (mss64.dll changed too).
+
 Changes in 2026-12-13
   - Crash fixed: asking a bartender for news could crash the game while raiders were gathering against a nearby
     town (the planned raid was taken for a delivery mission; GitHub issue #1).
